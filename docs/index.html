@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>BatchLens • Free duplicate invoice checker for payment runs</title>
+<meta name="description" content="Compare a payment run with paid invoice history. Find repeated bills, review reference variations and export decisions locally in your browser.">
+<style>
+*{box-sizing:border-box}body{background:#f4f6fa;margin:0;font:16px/1.5 system-ui,sans-serif;color:#142440}header{background:#102240;color:white}nav,main{width:min(1160px,92%);margin:auto}nav,.row,.actions,.header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}nav{height:76px}nav strong{font-size:23px;letter-spacing:-1px}nav a{color:#ccdaee;font-size:14px}.end{margin-left:auto}.logo{background:#66edc3;color:#112442;padding:6px;border-radius:9px}main{padding:38px 0}h1,h2,p{margin:0}h1{letter-spacing:-1.7px;line-height:1.15;font-size:clamp(30px,4vw,44px)}h2{font-size:20px;letter-spacing:-.5px}p{color:#51647e;margin-top:7px}button,select,input,textarea,.button{font:600 14px system-ui;border:1px solid #cbd5e3;color:#1b3656;padding:11px 15px;border-radius:8px;background:white;max-width:100%}button,.button,summary,select{cursor:pointer}.primary{background:#1856ce;color:white;border-color:#1856ce}button:hover,.button:hover{box-shadow:0 0 0 3px #4785ec30}button:disabled{opacity:.55;cursor:default}.flag,.tag{border-radius:5px;font-size:13px;font-weight:650;padding:5px 9px;display:inline-block;background:#ddf6ef;color:#00624e}.flag{background:#fff0ce;color:#894406}.sky{background:#e6efff;color:#204faf}.stats,.files{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}.files{grid-template-columns:1fr 1fr}article,section,dialog{border:1px solid #dae1eb;background:white;border-radius:14px;box-shadow:0 3px 8px #17335305}article,.header{padding:21px 24px}article{color:#50607a;font-size:14px}article b{display:block;font-size:31px;color:#112441;letter-spacing:-1px;overflow-wrap:anywhere}article:last-child{background:#133465;color:#d1e1f9;border-color:#133465}article:last-child b{color:#73f3c7}.header{border-bottom:1px solid #e1e7ef}.scroll{overflow-x:auto}table{width:100%;text-align:left;border-collapse:collapse;font-size:14px}td,th{padding:16px 20px;white-space:nowrap;border-bottom:1px solid #e5eaf2}th{background:#f7f9fc;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:#536681}td small{display:block;color:#596b82;font-size:13px}td:nth-child(3){font-variant-numeric:tabular-nums;font-weight:650}td select{padding:8px}footer,details{margin:22px 0;color:#4e607b;font-size:14px}details{line-height:1.75}a{color:#1551bd}dialog{padding:26px;color:inherit;width:min(700px,95%)}dialog::backdrop{background:#0a1c38aa}.files label{font-size:14px;font-weight:650}input[type=file]{width:100%;margin-top:8px;padding:12px;background:#eff4fb}textarea{width:100%;font-weight:400}#err{color:#a32b20;margin:15px 0;white-space:pre-line}.actions{margin-top:24px}#state{margin-bottom:13px}.muted{color:#526681;font-size:14px}#pages{padding:16px 22px}.hint{font-size:14px;margin:12px 2px}#q{width:200px}
+@media(max-width:760px){.stats,.files{gap:8px;grid-template-columns:1fr}.stats article{display:flex;align-items:center;justify-content:space-between;padding:12px;gap:6px}.stats b{font-size:21px}.header{padding:15px}.end{margin-left:0}nav{gap:10px}nav .end{margin-left:auto}nav strong{font-size:19px}main{padding:22px 0}thead{display:none}tr{display:grid;grid-template-columns:1fr auto;padding:14px 10px;border-bottom:1px solid #dde5ef}td{white-space:normal;overflow-wrap:anywhere;padding:6px;border:0;min-width:0}td:nth-child(4),td:nth-child(5){grid-column:1/-1}td:nth-child(2){text-align:right}td:nth-child(5) select,#q{width:100%}dialog{padding:17px}}
+</style>
+<header><nav><svg class="logo" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="13" height="15" rx="2"/><circle cx="15" cy="14" r="5" fill="#66edc3"/><path d="M19 18l4 4M6 7h7M6 11h3"/></svg><strong>BatchLens</strong><a class="end" href="#guide">How it works</a><a href="https://github.com/isreeharim/batchlens-ap">GitHub ↗</a></nav></header>
+<main><span class="tag sky" id="state">Sample payment run</span>
+<div class="row"><div><h1>Catch repeat invoices</h1><p>Check a payment run against itself and your paid history.</p></div>
+<button class="end primary" id="open">↑ &nbsp; Import CSV</button></div>
+<div class="stats"><article>Invoices in batch<b id="total"></b></article><article>Awaiting review<b id="pending"></b></article><article>Flagged batch value<b id="value"></b></article></div>
+<section><div class="header"><h2>Review queue</h2><input type="search" placeholder="Search vendor or ID" aria-label="Search vendor or ID" class="end" id="q">
+<select id="filter" aria-label="Show invoices"><option>Flagged</option><option>Pending</option><option>Hold</option><option>Cleared</option><option>All invoices</option></select><button id="export">Export CSV ↓</button></div>
+<div class="scroll"><table><thead><tr><th>Vendor</th><th>Invoice</th><th>Amount</th><th>Match evidence</th><th>Decision</th></tr></thead><tbody id="rows"></tbody></table></div><div class="row" id="pages"></div></section>
+<p class="hint">Flagged value counts each matching batch row once, including cleared items. Verify against originals before acting. This is not a savings estimate.</p>
+<details id="guide"><summary>How matching, review and privacy work</summary>
+<p>Each invoice is compared with paid history and earlier batch rows. Vendor names ignore case, spaces and punctuation. Invoice IDs also ignore leading zeros within digit groups. Matching IDs with changed amounts are flagged separately. Equal amounts on the same date with different IDs are weaker clues, including legitimate recurring bills. The queue shows one example per row, prioritizing an equal amount with a matching reference. Dates are compared as text.</p>
+<p>Use one currency and a consistent date format per run. The checker cannot identify every duplicate, reconcile vendor aliases or verify payment status. Hold and Cleared are notes only. Export includes all batch rows and decisions, even when filtered. Imported data stays in this tab. Replacing the batch or refreshing clears decisions. Keep exports secure.</p>
+<div class="actions"><button id="demo">Load sample</button><button id="reset">Clear data</button><button id="sample">Batch template ↓</button><button id="history">History template ↓</button></div></details>
+<footer>BatchLens &nbsp; / &nbsp; Local processing · No account needed &nbsp; · &nbsp; <a href="https://github.com/isreeharim/batchlens-ap/releases/latest/download/BatchLens.html">Download offline edition</a></footer>
+</main>
+<dialog id="importer"><div class="row"><h2>Check a payment run</h2><button class="end" id="close">Cancel</button></div>
+<p>Use UTF-8 CSV files with a header row. Each file needs Vendor, Invoice, Amount and optionally Date. Use positive amounts with a decimal point and up to two decimal places. One currency per run.</p>
+<div class="files"><label>Payment batch<input type="file" id="batch" accept=".csv,text/csv"></label><label>Paid history (optional)<input type="file" id="paid" accept=".csv,text/csv"></label></div>
+<label>Currency code <input id="currency" value="USD" maxlength="3" size="4"></label>
+<p class="hint">Up to 5 MB and 25,000 invoices per file. Import replaces the current review. Export first to keep decisions.</p>
+<div id="err" role="alert"></div><div class="row"><button id="template">Example CSV ↓</button><button id="run" class="primary end">Run check</button></div></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const sample='Vendor,Invoice,Amount,Date\nAtlas Supply,AS-1048,3480.00,2026-02-02\nNorthwind Paper,NP-0182,960,2026-02-04\nOrbit Freight,OF-882,2150,2026-02-05\nNorthwind Paper,NP182,960,2026-02-05\nJune Studio,JS-91,1280,2026-02-08\nPine Works,PW-07,470,2026-02-09\nMesa Print,M-308,821,2026-02-10\nElm Lab,E-504,117,2026-02-11';
+const historyCSV='Vendor,Invoice,Amount,Date\nAtlas Supply,AS-1048,3480,2026-02-02\nJune Studio,JS-90,1280,2026-02-08\nMesa Print,M-308,812,2026-02-10';
+function parse(s){
+ let rows=[],row=[],v='',quoted=false,end=false;
+ function field(){if(row.length>=100)throw Error('Too many columns.');row.push(v.trim());v='';end=false}
+ s=s.replace(/^\uFEFF/,'')+'\n';
+ for(let i=0;i<s.length;i++){
+ let c=s[i];
+ if(quoted){if(c==='"'){if(s[i+1]==='"'){v+=c;i++}else{quoted=false;end=true}}else v+=c}
+ else if(c===','||c==='\n'||c==='\r'){field();if(c!==','){if(row.some(Boolean))rows.push(row);row=[];if(rows.length>25001)throw Error('More than 25,000 invoices.')}}
+ else if(c==='"'&&!v&&!end)quoted=true;
+ else if(c==='"'||end)throw Error('Check quotation marks near record '+(rows.length+1));
+ else v+=c;
+ }
+ if(quoted||rows.length<2)throw Error('Check for open quotes or missing rows.');
+ let headers=rows.shift().map(x=>x.toLowerCase().replace(/[^a-z0-9]/g,''));
+ let idx=['vendor supplier vendorname suppliername payee','invoice invoiceid invoiceno invoicenumber billnumber','amount total invoiceamount invoicetotal','date invoicedate'].map((a,i)=>{
+ let found=headers.flatMap((x,j)=>a.split(' ').includes(x)?[j]:[]);
+ if(found.length>1||(!found.length&&i<3))throw Error('Expected one '+a.split(' ')[0]+' column.');
+ return found[0]});
+ return rows.map((r,i)=>{
+ let [vendor,id,m,date='']=idx.map(j=>r[j]);
+ if(r.length!==headers.length||!norm(vendor)||!norm(id)||[vendor,id,date].some(x=>x.length>200)||!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(m))throw Error('Check fields at record '+(i+2)+'.');
+ let cents=Math.round(Number(m.replaceAll(',',''))*100);
+ if(!cents||cents>100000000000)throw Error('Amount must be positive and at most 1 billion at record '+(i+2));
+ return {vendor,id,cents,date,n:i+2};
+ })
+}
+function norm(v){return (v||'').normalize('NFKC').toUpperCase().replace(/[^\p{L}\p{M}\p{N}]/gu,'')}
+function scan(batch,paid){
+ let exact=new Map(),refs=new Map(),dates=new Map();
+ function add(r,source){
+ let v=norm(r.vendor),id=norm(r.id).replace(/\d+/g,x=>x.replace(/^0+(?=\d)/,'')),ref=v+'|'+id,k=ref+'|'+r.cents,d=v+'|'+r.cents+'|'+r.date;
+ let hit=exact.get(k)||refs.get(ref)||(r.date&&dates.get(d));
+ let reason=exact.has(k)?(hit.id===r.id?'Same ID & amount':'ID variation'):refs.has(ref)?'Amount differs':hit?'Same date & amount':'';
+ let item={...r,source};
+ if(!exact.has(k))exact.set(k,item);if(!refs.has(ref))refs.set(ref,item);if(r.date&&!dates.has(d))dates.set(d,item);
+ return {...r,hit,reason,status:hit?'Pending':'Unflagged'};
+ }
+ paid.forEach(r=>add(r,'Paid'));return batch.map(r=>add(r,'Batch'))
+}
+let data=[],unit='USD',page=0,fmt;
+function load(b,p,u,label){
+ data=scan(b,p);unit=u;fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:u,minimumFractionDigits:2,maximumFractionDigits:2});
+ $('state').textContent=label;$('filter').selectedIndex=0;$('q').value='';page=0;render()
+}
+const money=c=>fmt.format(c/100);
+function el(tag,t,cls=''){let e=document.createElement(tag);e.textContent=t;e.className=cls;return e}
+function render(){
+ let f=$('filter').value,q=$('q').value.trim().toLowerCase();
+ let list=data.filter(r=>(f==='All invoices'||(f==='Flagged'?r.hit:r.status===f))&&(r.vendor+' '+r.id).toLowerCase().includes(q));
+ $('total').textContent=data.length;$('pending').textContent=data.filter(r=>r.status==='Pending').length;
+ $('value').textContent=money(data.reduce((s,r)=>s+(r.hit?r.cents:0),0));
+ $('export').disabled=!data.length;
+ let body=$('rows');body.replaceChildren();page=Math.min(page,Math.max(0,Math.ceil(list.length/25)-1));
+ for(let r of list.slice(page*25,page*25+25)){
+ let tr=body.insertRow(),h=r.hit;
+ tr.insertCell().append(el('strong',r.vendor),el('small','Batch · record '+r.n));
+ tr.insertCell().append(r.id,el('small',r.date));tr.insertCell().textContent=money(r.cents);
+ let cell=tr.insertCell(),act=tr.insertCell();
+ if(h){cell.append(el('span',r.reason,r.reason==='Same date & amount'?'tag sky':'flag'),el('small',h.source+' #'+h.n+' · '+h.id+' · '+money(h.cents)),el('small',h.vendor+' '+h.date));
+ let s=el('select','');s.setAttribute('aria-label','Decision for record '+r.n);for(let opt of ['Pending','Hold','Cleared'])s.add(new Option(opt,opt,false,opt===r.status));
+ s.onchange=()=>{r.status=s.value;render()};act.append(s)}
+ else cell.textContent='No match';
+ }
+ let bar=$('pages');bar.replaceChildren(el('span',list.length? (page*25+1)+'–'+Math.min(list.length,page*25+25)+' of '+list.length:!data.length?'Import a batch to start.':!data.some(r=>r.hit)&&!q?'No matches under these rules. Check the full batch under All invoices.':'No invoices match this filter.','muted'));
+ if(list.length>25)for(let n of [-1,1]){let btn=el('button',n===1?'Next':'Previous',n===-1?'end':'');btn.disabled=page+n<0||(page+n)*25>=list.length;btn.onclick=()=>{page+=n;render()};bar.append(btn)}
+}
+function download(name,s){
+ let a=el('a','');a.href=URL.createObjectURL(new Blob(['\uFEFF',s],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function quote(x){let t=String(x??'').replace(/[\x00-\x1f]/g,' ');return '"'+(/^[\s\u200B]*[=+@-]/.test(t)?"'":"")+t.replaceAll('"','""')+'"'}
+$('export').onclick=()=>download('BatchLens-review',['Record,Vendor,Invoice,Amount,Currency,Date,Decision,Reason,Source,Matched record,Matched vendor,Matched invoice,Matched amount,Matched date',...data.map(r=>{
+ let h=r.hit||{};return [r.n,r.vendor,r.id,(r.cents/100).toFixed(2),unit,r.date,r.status,r.reason,h.source,h.n,h.vendor,h.id,h.cents?(h.cents/100).toFixed(2):'',h.date].map(quote).join(',')
+})].join('\r\n'));
+$('q').oninput=$('filter').onchange=()=>{page=0;render()};
+$('template').onclick=$('sample').onclick=()=>download('batch',sample);
+$('history').onclick=()=>download('paid',historyCSV);
+function clearFiles(){$('batch').value=$('paid').value=$('err').textContent=''}
+$('open').onclick=()=>$('importer').showModal();
+$('close').onclick=()=>$('importer').close();
+$('importer').onclose=clearFiles;
+async function read(id){
+ let file=$(id).files[0];if(!file&&id==='paid')return [];
+ if(!file)throw Error('Choose the batch CSV first.');
+ if(file.size>5000000)throw Error('File exceeds 5 MB.');
+ try{return parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()))}catch(e){throw Error(id+' CSV • '+e.message)}
+}
+$('run').onclick=async()=>{
+ let dialog=$('importer');$('run').disabled=true;
+ try{let u=$('currency').value.trim().toUpperCase();if(!Intl.supportedValuesOf('currency').includes(u))throw Error('Use a currency code such as USD, EUR or INR.');
+ let [b,p]=await Promise.all([read('batch'),read('paid')]);if(dialog.open){load(b,p,u,'Imported batch · '+p.length+' paid records');dialog.close()}}
+ catch(e){$('err').textContent=e.message}finally{$('run').disabled=false}
+};
+function demo(){load(parse(sample),parse(historyCSV),'USD','Sample payment run')}
+$('demo').onclick=()=>{if(!data.length||confirm('Replace this review with sample invoices?'))demo()};
+$('reset').onclick=()=>{if(confirm('Clear all imported rows and decisions?')){clearFiles();load([],[],'USD','Ready for import')}};
+demo();
+</script></html>
