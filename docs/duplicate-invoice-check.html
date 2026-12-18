@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to check a payment run for duplicate invoices with CSV files | BatchLens</title>
+<meta name="description" content="Practice an accounts payable review with two free CSV templates. Check your results against four worked examples, including a changed invoice number and a possible false positive.">
+<link rel="canonical" href="https://isreeharim.github.io/batchlens-ap/duplicate-invoice-check.html">
+<meta property="og:title" content="Can you spot the four invoice flags?"><meta property="og:description" content="Eight batch invoices, three paid records and a worked review. Try the exercise in your browser."><meta property="og:image" content="https://raw.githubusercontent.com/isreeharim/batchlens-ap/main/preview.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui;color:#142440;background:#f4f6fa}main{max-width:820px;margin:auto;padding:32px 5% 72px}header{background:#102240;color:white;padding:42px 0}header div{max-width:820px;padding:0 5%;margin:auto}h1{font-size:clamp(32px,5vw,48px);line-height:1.1;letter-spacing:-.04em;margin:18px 0}header a{color:#73f3c7;font-weight:700}h2{line-height:1.25;margin-top:36px}a{color:#174fb2;text-underline-offset:4px}details{background:white;border:1px solid #d7e0ef;border-radius:12px;padding:16px 20px;margin:10px 0}summary{cursor:pointer;font-weight:650}.cta{display:inline-block;color:#102240;background:#73f3c7;padding:10px 15px;border-radius:8px;text-decoration:none;margin:5px 0}small{display:block;margin-top:24px;color:#50607a}li{margin-bottom:10px}p{overflow-wrap:anywhere}@media print{details>*{display:block}header{color:black;background:white}}
+</style>
+<header><div><a href="./">BatchLens</a> &nbsp; / &nbsp; Practice exercise<h1>How to check a payment run for duplicate invoices</h1>
+<p>A supplier sends a second copy of a bill. Someone types NP182 instead of NP-0182. Would the payment run catch it?</p>
+<a class="cta" href="./" target="_blank" rel="noopener">Try the sample in a new tab ↗</a></div></header>
+<main><strong>Start with eight fictional invoices and three paid records.</strong> The checker opens with the exercise loaded. To practice the import yourself, download the <a href="payment-batch.csv" download>payment batch</a> and <a href="paid-history.csv" download>paid history</a>. Choose Import CSV, select both files and use USD.
+<h2>Which four records deserve a second look?</h2>
+<p>Find each vendor in the review queue. Decide what you would check before releasing the payment, then open the example below.</p>
+<details><summary>Atlas Supply · $3,480</summary><p>AS-1048 appears in both files with the same amount. Check the original payment confirmation and whether it was reversed. A second export of the same record could explain the overlap.</p></details>
+<details><summary>Northwind Paper · $960</summary><p>NP182 matches NP-0182 earlier in this batch after punctuation and leading zeros are removed. Compare both documents and purchase orders. The queue flags only the later row.</p></details>
+<details><summary>June Studio · $1,280</summary><p>JS-91 and JS-90 have different numbers but the same date and amount. They could represent two separate jobs. Check the work descriptions before deciding.</p></details>
+<details><summary>Mesa Print · $821</summary><p>M-308 appears in history at $812. Check whether digits were transposed or a revised invoice replaced the original. The $9 difference alone cannot establish what is due.</p></details>
+<h2>Check your result</h2>
+<p>The four flagged rows add up to <strong>$6,541</strong>. That total includes the entire $821 Mesa Print invoice. It measures the value under review. The sample contains no evidence of money recovered.</p>
+<p>Mark a row Hold, filter to Hold and export. The CSV should still contain all eight batch rows, including the four without flags. Opening a new run clears your decisions.</p>
+<h2>Use your own spreadsheet</h2>
+<ol><li>Make separate copies of the proposed run and verified payment history. Keep a single currency in both files. Exclude credits and nonpositive amounts from this check and review those separately.</li>
+<li>Keep Vendor, Invoice, Amount and optionally Date. Preserve invoice numbers as text, use the same date format throughout and remove currency symbols. Save each sheet as a UTF-8 CSV.</li>
+<li>Check the imported row count against your source. Review flagged documents and independently check vendor aliases or missing history. Matching rules can miss duplicates.</li></ol>
+<p>For offline use, <a href="https://github.com/isreeharim/batchlens-ap/releases/latest/download/BatchLens.html">download the single HTML file</a> and open it locally. Keep financial data out of public issue reports.</p>
+<small><a href="https://github.com/isreeharim/batchlens-ap">Project and support</a> · <a href="./">Open BatchLens</a></small></main></html>

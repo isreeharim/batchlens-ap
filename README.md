@@ -8,6 +8,8 @@ For bookkeepers, controllers and accounts payable teams. Open the HTML file in a
 
 ![BatchLens showing four different reasons to review invoices](preview.png)
 
+[Practice with two CSVs and four worked examples](https://isreeharim.github.io/batchlens-ap/duplicate-invoice-check.html)
+
 ## Check your first batch
 
 1. Export the proposed payments and optionally the paid ledger as separate UTF-8 CSV files. Use the same currency and date format in both. Preserve invoice IDs as text.
@@ -35,3 +37,4 @@ For teams that reformat the same export every week, the proposed **$499 USD pilo
 The [Washington State Auditor](https://sao.wa.gov/the-audit-connection-blog/2022/paying-vendors-twice-problem-sao-offers-tips-prevent-duplicate-payments) describes how inconsistent entries bypass duplicate checks. [AI Driven Accounts Payable Transformation](https://cdn.aaai.org/ojs/21506/21506-13-25519-1-2-20220628.pdf) discusses comparing text and numeric parts of references. BatchLens uses deterministic rules. No model runs on your records.
 
 For development, install Playwright and Chrome and run `node test.cjs`. The app itself has no runtime dependencies.
+
