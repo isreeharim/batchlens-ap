@@ -30,6 +30,12 @@ Matching ignores vendor punctuation and case, plus leading zeros in invoice numb
 
 For teams that reformat the same export every week, the proposed **$499 USD pilot** covers mapping one CSV layout, a synthetic test file and a tailored offline build. Scope and availability require agreement before ordering. The standard checker is free.
 
+### How to request a quote
+
+If you received an introduction, reply to it with the software name and the CSV layout you want supported. Describe columns using invented examples only. For a public enquiry, use the discussion link below and share the software name only.
+
+The next step is a written quote confirming scope, timeline, currency and total. Payment is by manual bank transfer only after both sides agree and receiving details are verified privately. Confirm the beneficiary through an independently known contact before sending funds. Never use payment instructions posted in public issues. A quote or transfer screenshot does not confirm payment.
+
 [Request a pilot discussion](https://github.com/isreeharim/batchlens-ap/issues/new?title=Custom%20import%20inquiry&body=Accounting%20software%20name%20only%3A%20%0A%0AThis%20is%20public.%20Do%20not%20include%20files%2C%20contact%20details%20or%20financial%20data.) · GitHub issues are public. Share only the software name. Never attach invoices or personal details.
 
 ## Background and testing
@@ -37,4 +43,5 @@ For teams that reformat the same export every week, the proposed **$499 USD pilo
 The [Washington State Auditor](https://sao.wa.gov/the-audit-connection-blog/2022/paying-vendors-twice-problem-sao-offers-tips-prevent-duplicate-payments) describes how inconsistent entries bypass duplicate checks. [AI Driven Accounts Payable Transformation](https://cdn.aaai.org/ojs/21506/21506-13-25519-1-2-20220628.pdf) discusses comparing text and numeric parts of references. BatchLens uses deterministic rules. No model runs on your records.
 
 For development, install Playwright and Chrome and run `node test.cjs`. The app itself has no runtime dependencies.
+
 
